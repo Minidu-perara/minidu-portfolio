@@ -13,7 +13,15 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
 
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      // Vercel names static files itself, which wins over the links' download
+      // name, so repeat it here (profile.resume.downloadName).
+      {
+        source: "/resume.pdf",
+        headers: [{ key: "Content-Disposition", value: 'inline; filename="Minidu-Perera-Software-Engineer-CV.pdf"' }],
+      },
+    ];
   },
 
   // Routes from previous versions of the site. Everything now lives on the
