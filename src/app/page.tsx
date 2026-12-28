@@ -1,34 +1,32 @@
-import { ContourBand } from "@/components/fx/contour-band";
-import { About } from "@/components/sections/about";
-import { ContactSection } from "@/components/sections/contact";
-import { EducationSection } from "@/components/sections/education";
-import { ExperienceSection } from "@/components/sections/experience";
-import { Footer } from "@/components/sections/footer";
-import { Hero } from "@/components/sections/hero";
-import { Highlights } from "@/components/sections/highlights";
-import { ProjectsSection } from "@/components/sections/projects";
-import { SkillsSection } from "@/components/sections/skills";
+import { ContactSection } from "@/components/home/contact";
+import { EducationSection } from "@/components/home/education";
+import { ExperienceSection } from "@/components/home/experience";
+import { Hero } from "@/components/home/hero";
+import { Intro } from "@/components/home/intro";
+import { ProjectsSection } from "@/components/home/projects";
+import { SelectedWork } from "@/components/home/selected-work";
+import { SkillsSection } from "@/components/home/skills";
+import { SiteFooter } from "@/components/site-footer";
+import { SiteGradient } from "@/components/ui/gradient-field";
 
-// A Writing section (components/sections/writing.tsx, latest Substack posts)
-// is built but not shown for now. To bring it back, render <WritingSection />
-// before <ContactSection /> and add { id: "writing", label: "Writing" } to
-// navItems in src/content/profile.ts.
+// A Writing section (components/home/writing.tsx, latest Substack posts) is
+// built but not shown. To switch it on, render <WritingSection /> before
+// <ContactSection /> and add { id: "writing", label: "Writing" } to navItems
+// in src/content/profile.ts.
 export default function HomePage() {
   return (
     <>
       <main id="main">
-        <Hero />
-        <Highlights />
-        <About />
+        <Hero background={<SiteGradient />} />
+        <Intro />
+        <SelectedWork />
         <ExperienceSection />
-        <ContourBand />
         <ProjectsSection />
         <SkillsSection />
         <EducationSection />
-        <ContourBand />
-        <ContactSection />
+        <ContactSection background={<SiteGradient />} />
       </main>
-      <Footer />
+      <SiteFooter />
     </>
   );
 }

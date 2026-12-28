@@ -1,19 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { FiArrowLeft } from "react-icons/fi";
-import { PlayWhenVisible } from "@/components/fx/play-when-visible";
-import { Reveal } from "@/components/fx/reveal";
-import { ProjectSceneArt } from "@/components/project-scenes";
-import { Footer } from "@/components/sections/footer";
-import { TagList } from "@/components/ui/tag-list";
-import { textLink } from "@/components/ui/styles";
-import { caseStudies, profile } from "@/content/profile";
+import { FlowDrawing } from "@/components/drawings/flow-drawing";
+import { LoanDrawing } from "@/components/drawings/loan-drawing";
+import { LifeOsBoard } from "@/components/home/life-os-board";
+import { SiteFooter } from "@/components/site-footer";
+import { caseStudies, profile, type CaseStudySection } from "@/content/profile";
 
 type Params = { slug: string };
-
-/** A heading as an element id: ids can't contain spaces, and aria-labelledby splits on them. */
-const headingId = (heading: string) => `cs-${heading.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;
 
 export const dynamicParams = false;
 
@@ -30,21 +24,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
     title: study.seo.title,
     description: study.seo.description,
     alternates: { canonical: path },
-    openGraph: {
-      type: "article",
-      url: path,
-      siteName: profile.name,
-      title: study.seo.title,
-      description: study.seo.description,
-      images: [
-        {
-          url: profile.photo.src.src,
-          width: profile.photo.src.width,
-          height: profile.photo.src.height,
-          alt: profile.photo.alt,
-        },
-      ],
-    },
+    openGraph: { type: "article", url: path, siteName: profile.name, title: study.seo.title, description: study.seo.description },
   };
 }
 
@@ -55,62 +35,81 @@ export default async function CaseStudyPage({ params }: { params: Promise<Params
 
   return (
     <>
-      <main id="main" className="flex-1">
-        <article className="shell pt-28 pb-20 sm:pt-36 sm:pb-28">
-          <div className="mx-auto max-w-2xl">
-            <Link href={study.back.href} className={`${textLink} text-sm`}>
-              <FiArrowLeft aria-hidden className="size-4" />
-              {study.back.label}
-            </Link>
-
-            <header className="mt-8">
-              <h1 className="display-2 text-[clamp(2rem,6vw,3.4rem)]">{study.title}</h1>
-              <p className="mt-5 text-ink-2 italic">{study.meta}</p>
+      <main id="main" className="flex-1 pt-24 pb-16 md:pt-28 print:py-0">
+        <div className="shell">
+          <Link href={study.back.href} className="link inline-flex min-h-11 items-center print:hidden">
+            {study.back.label}
+          </Link>
+          <article className="mt-6 md:mt-10">
+            <header>
+              <h1 className="display max-w-[12em] text-[clamp(2.5rem,1.2rem+5vw,6rem)] text-bright">{study.title}</h1>
+              <p className="mt-4 text-lg text-balance">{study.meta}</p>
+              <p className="mt-1 text-dim">{study.stack.join(", ")}</p>
             </header>
 
-            {study.scene && (
-              <PlayWhenVisible className="surface mt-10 aspect-[5/2] overflow-hidden bg-[radial-gradient(40rem_16rem_at_50%_0%,rgb(99_102_241/0.16),transparent_70%)] px-2">
-                <ProjectSceneArt scene={study.scene} />
-              </PlayWhenVisible>
+            {study.drawing === "life-os" && (
+              <div className="mt-10 md:mt-14">
+                <LifeOsBoard />
+              </div>
+            )}
+            {study.drawing && study.drawing !== "life-os" && (
+              <div className="panel mt-10 p-5 sm:p-8 md:mt-14 lg:p-12">
+                {study.drawing === "loan" ? <LoanDrawing /> : <FlowDrawing drawing={study.drawing} />}
+              </div>
             )}
 
-            {study.sections.map((section) => (
-              <Reveal key={section.heading} threshold={0.1} className="mt-12">
-                <section aria-labelledby={headingId(section.heading)}>
-                  <h2 id={headingId(section.heading)} className="text-2xl font-bold tracking-tight text-ink [font-variation-settings:'wdth'_104]">
-                    {section.heading}
-                  </h2>
-                  {section.paragraphs?.map((paragraph) => (
-                    <p key={paragraph} className="mt-4 text-lg leading-relaxed text-ink-2">
-                      {paragraph}
-                    </p>
-                  ))}
-                  {section.bullets && (
-                    <ul className="mt-4 space-y-3">
-                      {section.bullets.map((bullet) => (
-                        <li key={bullet.text} className="flex gap-3 text-lg leading-relaxed text-ink-2">
-                          <span aria-hidden className="mt-[0.7em] size-1.5 shrink-0 rounded-full bg-signal" />
-                          <span>
-                            {bullet.lead && <strong className="font-semibold text-ink">{bullet.lead}</strong>}
-                            {bullet.lead && " "}
-                            {bullet.text}
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </section>
-              </Reveal>
-            ))}
+            <div className="mt-10 md:mt-16">
+              {study.sections.map((section) => (
+                <StudySection key={section.heading} section={section} />
+              ))}
+            </div>
 
-            <Reveal threshold={0.1} className="mt-12 border-t border-white/8 pt-8">
-              <p className="label-mono mb-4 text-[0.62rem] text-ink-3">Tech</p>
-              <TagList items={study.tech} label="Technologies used" />
-            </Reveal>
-          </div>
-        </article>
+            <p className="mt-10 border-t border-line pt-8 print:hidden">
+              <a href={`mailto:${profile.email}`} className="button">
+                Email me
+              </a>
+            </p>
+          </article>
+        </div>
       </main>
-      <Footer />
+      <SiteFooter />
     </>
+  );
+}
+
+/** Same grid as the home page: heading on the left, reading column beside it. */
+function StudySection({ section }: { section: CaseStudySection }) {
+  const id = section.heading.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+  return (
+    <section aria-labelledby={id} className="grid gap-x-10 gap-y-3 border-t border-line py-8 lg:grid-cols-12 lg:py-12">
+      <h2 id={id} className="display text-[1.75rem] text-bright lg:col-span-4">
+        {section.heading}
+      </h2>
+      <div className="max-w-[42rem] space-y-4 text-lg leading-relaxed lg:col-span-8">
+        {section.paragraphs?.map((paragraph) => (
+          <p key={paragraph} className="text-pretty">
+            {paragraph}
+          </p>
+        ))}
+        {section.bullets && (
+          <ul className="list-disc space-y-2 pl-5 marker:text-dim">
+            {section.bullets.map((bullet) => (
+              <li key={bullet} className="pl-1 text-pretty">
+                {bullet}
+              </li>
+            ))}
+          </ul>
+        )}
+        {section.steps && (
+          <ol className="list-decimal space-y-2 pl-6 marker:font-medium marker:text-bright">
+            {section.steps.map((step) => (
+              <li key={step} className="pl-1 text-pretty">
+                {step}
+              </li>
+            ))}
+          </ol>
+        )}
+      </div>
+    </section>
   );
 }

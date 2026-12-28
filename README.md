@@ -1,34 +1,41 @@
 # minidu-portfolio
 
-Personal site of Minidu Perera, software engineer (backend): a single, dark,
-motion-rich page built around one idea: he has already worked on a live
-production system. The visual language borrows from that world (telemetry,
-logs, deploys, regions).
+Personal site of Minidu Perera, software engineer: [miniduperera.tech](https://miniduperera.tech).
 
-| Section | What happens |
+One near-black page. **All of its colour comes from one gradient**: rings of blue,
+cream, orange and red in halftone dots, with waves running outward through them.
+It opens the page behind the name and portrait and closes it under the contact
+details. The accent, the charts and the drawings take their colours from it.
+
+| Section | What it does |
 | --- | --- |
-| Hero | WebGL "signal field" (contour lines of animated noise) that magnifies under the pointer and ripples on click; the name's letters swell in weight and width near the pointer; the role decodes like a terminal; live Colombo time |
-| Highlights | Bento grid with pointer-following glow, count-up numbers, internship timeline, before/after bars |
-| About | Holographic ID badge that tilts in 3D, with foil, glare and a canvas guilloche print |
-| Experience | Role card and `tail -f career.log` pinned while scrolling; log lines appear as you scroll |
-| Projects | Tilting cards, each with an animated SVG diagram of the project |
-| Stack | Two-row marquee and grouped skill cards |
-| Contact | Dotted globe from Natural Earth land data with arcs to remote-work cities; live working-hour overlap |
+| Opening | The rings, the name and the portrait draw themselves as lines, then clear to show the real hero. Under two seconds, each time the home page is loaded, and any tap, key or scroll ends it |
+| Hero | The gradient, the name and a cut-out portrait as three layers that part as you scroll, with the headline, role, email and CV in front |
+| What I do | One sentence, three facts from the CV as rolling numbers with a moving picture each, and a small working demo: an AI agent asks to make a payment and plain rules apply it, block it or pass it to a person |
+| Selected work | The bank loan module with a before and after drawing, then Life OS: the four steps a change takes, and two charts of clearly labelled sample data |
+| Experience | The roles down a line that fills with the gradient as you scroll. The client review brightens word by word, and the team photo comes through as dots that grow until they meet |
+| Other projects | A square of halftone dots stays beside the list and redraws itself for the project being read: a watch that catches a fall, two bins that report faster as they fill, a dumbbell, two rings. On phones each project has its own |
+| Skills | Every skill as one run of large words, lit group by group |
+| Education | The degree as a row of months, taller and coloured where there was work alongside it. Built from the dates in the content |
+| Contact | Email and CV, then the outline portrait in front of the gradient, saying hi in a bubble that starts an email |
+| `/case-studies/*` | Six case studies |
+| `/services` | Freelance work |
+
+With reduced motion the opening is skipped, and everything stays still and shows its end state. The page
+reads without JavaScript and prints as dark ink on white paper.
 
 ## Stack
 
 - [Next.js 16](https://nextjs.org) (App Router, Turbopack), React 19, TypeScript (strict)
-- Tailwind CSS 4 (CSS-first config in `src/app/globals.css`), Mona Sans (variable
-  weight and width) and Geist Mono via `next/font`
-- No animation or 3D libraries: the effects are hand-written WebGL, canvas, CSS
-  and SVG in `src/components/fx`, `globe.tsx`, `holo-badge.tsx` and
-  `project-scenes.tsx`
-- The page is statically prerendered. Every animation pauses off-screen and in
-  background tabs, the WebGL field lowers its resolution if frames run slow, and
-  everything is readable with reduced motion or without JavaScript.
-- A Writing section that lists the latest posts from the Substack RSS feed is
-  built (`src/components/sections/writing.tsx`, `src/lib/substack.ts`) but not
-  shown yet; `src/app/page.tsx` explains how to switch it on.
+- Tailwind CSS 4, configured in `src/app/globals.css`; Schibsted Grotesk through `next/font`
+- [GSAP](https://gsap.com) ScrollTrigger for the parallax layers, loaded after the page
+- [Lenis](https://github.com/darkroomengineering/lenis) for smooth scrolling, loaded only for a mouse or trackpad and never with reduced motion
+- The gradient is one WebGL fragment shader (`src/lib/gradient-shader.ts`), paused off screen, over a CSS version for browsers without WebGL
+- The opening is CSS only, switched on before the first paint by a small inline script (`src/components/home/opening.tsx`)
+- The numbers and charts are drawn with CSS, SVG and canvas, start when they come on screen and pause when they leave it
+- The project pictures are plain functions of position and time (`src/lib/dot-pictures.ts`), drawn by `src/components/ui/dot-picture.tsx`. To add one, add a function there and name it on the project in `profile.ts`
+- The timeline, the picture beside the project list and the review were inspired by [Aceternity UI](https://ui.aceternity.com)'s Timeline and Sticky Scroll Reveal and [Magic UI](https://magicui.design)'s Text Reveal, written from scratch here
+- The parallax component is adapted from [Osmo](https://www.osmo.supply/), and the day chart and period switch started from [vasnev.art](https://vasnev.art)'s Analytics Bento
 
 ## Getting started
 
@@ -51,44 +58,36 @@ npm run dev        # http://localhost:3000
 
 ## Editing content
 
-All copy is in **`src/content/profile.ts`**: name, role, pitch, highlights,
-about text, links, experience, projects, skills, education and contact copy.
-Keep every claim consistent with the CV in `public/resume.pdf`. Components only handle
-layout, so most updates are a change to that one file. The section order and
-nav labels are in `src/app/page.tsx`.
+Copy is in **`src/content/profile.ts`**, so most updates are a change to that
+one file. Keep every claim consistent with the current CV.
 
-- **Photos** live in `src/assets/` and are imported statically, so Next.js
-  sizes, optimises and blurs them automatically. Strip EXIF/GPS metadata
-  from phone photos before adding them.
-- **CV**: replace `public/resume.pdf` (the public copy should not include a
-  home address or phone number).
-- **Project links**: add `links: { repo, demo, caseStudy }` to a project;
-  only link repos whose README explains what they do and how to run them.
+- **CV**: replace `public/resume.pdf`, keeping the name. It should not include a home address or phone number.
+- **Gradient**: its six colours are `--g0` to `--g5` in `src/app/globals.css`.
+- **Life OS charts** use the invented numbers in `lifeOsSample`. Never replace them with real records.
+- **Portrait**: the hero photo is `src/assets/portrait-cutout.webp`, and `src/components/drawings/portrait-lines.tsx` is an outline traced over it, with no face features on purpose. If the photo changes, trace it again, or remove `<Opening />` and `<OpeningScript />`.
+- **Photos** live in `src/assets/` and are imported statically, so Next.js sizes and optimises them. Strip EXIF/GPS metadata first.
+- **Writing**: a section that lists Substack posts is built but not shown; `src/app/page.tsx` says how to switch it on.
 
 ## Project layout
 
 ```
 src/
-  app/                 the page, layout, 404, sitemap, robots, favicon
+  app/                 pages, layout, 404, sitemap, robots, icons, share image
   components/
-    sections/          one component per page section (hero, highlights, about, …)
-    fx/                reusable effects: WebGL field, kinetic name, decode text,
-                       magnetic buttons, spotlight, tilt, count-up, reveal
-    live/              live widgets: local time, degree progress, time-zone overlap
-    ui/                shared primitives: section frame, tag list, button styles
-    site-nav.tsx       floating nav, mobile menu, scroll progress
-    globe.tsx, career-log.tsx, holo-badge.tsx, project-scenes.tsx
-  content/profile.ts   all site content, typed
-  lib/                 site URL, time zones, globe land dots, Substack reader (+ tests)
-  assets/              images imported by content
-public/resume.pdf
+    home/              one component per home page section, plus the demo and the Life OS board
+    drawings/          the line portrait, the loan drawing and the case-study flow drawings
+    ui/                shared pieces: gradient, parallax layers, numbers and charts, section frame, client quote
+    site-header.tsx, site-footer.tsx, smooth-scroll.tsx
+  content/             all copy
+  lib/                 demo rules, gradient shader, chart and orbit helpers, Substack feed (with tests)
 ```
 
 ## Deployment
 
-Deployed on Vercel at **https://miniduperera.tech** (`miniduperera.vercel.app` redirects there). The canonical URL used for metadata, canonical links,
-`sitemap.xml` and `robots.txt` is `profile.website` in
-`src/content/profile.ts`; set `NEXT_PUBLIC_SITE_URL` only to override it.
+Deployed on Vercel at **https://miniduperera.tech** (`miniduperera.vercel.app`
+redirects there). The canonical URL used for metadata, `sitemap.xml` and
+`robots.txt` is `profile.website` in `src/content/profile.ts`; set
+`NEXT_PUBLIC_SITE_URL` only to override it.
 
 Old routes from previous versions of the site (`/portfolio`, `/about`,
 `/projects`, `/skills`, `/contact`, `/socials`, `/notes/*`, `/writing/*` and

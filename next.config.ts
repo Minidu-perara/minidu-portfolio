@@ -23,9 +23,9 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       { source: "/portfolio", destination: "/", permanent: false },
-      { source: "/about", destination: "/#about", permanent: false },
+      { source: "/about", destination: "/#experience", permanent: false },
       { source: "/projects", destination: "/#projects", permanent: false },
-      { source: "/skills", destination: "/#stack", permanent: false },
+      { source: "/skills", destination: "/#skills", permanent: false },
       { source: "/contact", destination: "/#contact", permanent: false },
       { source: "/socials", destination: "/#contact", permanent: false },
       { source: "/writing/:path*", destination: SUBSTACK_URL, permanent: false },
